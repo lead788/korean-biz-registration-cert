@@ -1,0 +1,51 @@
+{
+  "name": "korean-biz-registration-cert",
+  "version": "1.0.0",
+  "description": "사업자등록증명을 발급받는 Node.js 라이브러리(요청→승인→결과) | Issue a Korean business registration certificate with an approve-and-wait flow.",
+  "keywords": [
+    "korean",
+    "korea",
+    "business-registration-certificate",
+    "business-certificate",
+    "company-certificate",
+    "사업자등록증명",
+    "사업자등록증발급",
+    "사업자등록증명원",
+    "사업자증명서",
+    "apick"
+  ],
+  "license": "MIT",
+  "author": "APICK (https://apick.app)",
+  "homepage": "https://apick.app/dev_guide/data_business_registration_cert?utm_source=npm&utm_medium=lib&utm_campaign=korean-biz-registration-cert",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lead788/korean-biz-registration-cert.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lead788/korean-biz-registration-cert/issues"
+  },
+  "main": "./src/index.cjs",
+  "module": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "require": "./src/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "sideEffects": false
+}
