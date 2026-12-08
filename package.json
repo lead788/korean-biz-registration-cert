@@ -1,6 +1,6 @@
 {
   "name": "korean-biz-registration-cert",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "사업자등록증명을 발급받는 Node.js 라이브러리(요청→승인→결과) | Issue a Korean business registration certificate with an approve-and-wait flow.",
   "keywords": [
     "korean",
