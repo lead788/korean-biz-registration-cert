@@ -38,8 +38,8 @@ Zero dependencies · Node.js 18+ · TypeScript types included · ESM and CommonJ
 
 | 함수 Function | 하는 일 | What it does | 요금 Price |
 | --- | --- | --- | --- |
-| `requestBizRegistrationCert()` | 사업자등록증명 발급 요청 | Business registration certificate issue request | 20P |
-| `getBizRegistrationCert()` | 사업자등록증명 결과 조회 | Business registration certificate lookup result | 개발가이드 참고 / See guide |
+| `requestBizRegistrationCert()` | 사업자등록증명 발급 요청 | Business registration certificate issue request | 80P |
+| `getBizRegistrationCert()` | 사업자등록증명 결과 조회 | Business registration certificate lookup result | 1회 무료, 2회부터 20P / first free, then 20 P |
 | `waitForBizRegistrationCert(id)` | 휴대폰 승인과 결과 준비가 끝날 때까지 기다려 결과를 돌려줍니다 | Waits for the phone approval and the result, then returns it | - |
 
 요금은 실제 호출 기준으로 차감되며 오류 응답은 차감되지 않습니다. / Points are charged per successful call; error responses are free. 자세한 단가는 [개발가이드](https://apick.app/dev_guide/data_business_registration_cert?utm_source=github&utm_medium=lib&utm_campaign=korean-biz-registration-cert)에 있습니다. / Full pricing is in the [developer guide](https://apick.app/dev_guide/data_business_registration_cert?utm_source=github&utm_medium=lib&utm_campaign=korean-biz-registration-cert).
@@ -124,7 +124,7 @@ curl -X POST https://apick.app/rest/req_business_registration_cert \
 
 ### `requestBizRegistrationCert(input, options?)` — 사업자등록증명 발급 요청 / Business registration certificate issue request
 
-- **하는 일 / Purpose**: 사업자등록증명 발급 요청 / Business registration certificate issue request. REST `POST /rest/req_business_registration_cert`, 20P / 20 P.
+- **하는 일 / Purpose**: 사업자등록증명 발급 요청 / Business registration certificate issue request. REST `POST /rest/req_business_registration_cert`, 80P / 80 P.
 - **필수 입력 / Required input**: `business_no`, `use_purpose`, `submit_to`, `delivery` (조건부 입력 있음 / has conditional inputs).
 
 호출 예 / Example call:
@@ -176,7 +176,7 @@ _접수 직후 / Right after the request_
   },
   "api": {
     "success": true,
-    "cost": 20,
+    "cost": 80,
     "ms": 1284,
     "pl_id": 4902
   }
@@ -213,7 +213,7 @@ _결과 도착 / When the result is ready_
   },
   "api": {
     "success": true,
-    "cost": 60,
+    "cost": 0,
     "ms": 318,
     "pl_id": 4903
   }
@@ -232,9 +232,9 @@ _결과 도착 / When the result is ready_
 | `data.message` | string | 상태 메시지 (고정값: "인증 대기중입니다.") | Status message (fixed value: "인증 대기중입니다.") |
 | `data.approvals` | integer | 사용자가 휴대폰에서 승인해야 하는 횟수. 같은 인증으로 처리되는 조회는 묶음이어도 1회입니다. | Number of times the user must approve on their phone. Lookups handled by the same authentication count as 1 even when bundled. |
 | `data.resultAvailable` | boolean | 결과 데이터 포함 여부. 인증 요청 응답은 항상 false 입니다. | Whether result data is included. Always false in the authentication request response. |
-| `data.charged` | boolean | 이번 호출의 과금 발생 여부. 실제 발송에 성공하면 true 입니다. | Whether a charge occurred for this call. true if delivery actually succeeded. |
+| `data.charged` | boolean | 이번 호출의 과금 발생 여부. 실제 발송·선결제에 성공하면 true 입니다. | Whether a charge occurred for this call. true if delivery and prepayment succeeded. |
 | `data.expiresAt` | string | 인증 유효 기한(ISO 8601). 이 시각까지 승인하지 못하면 인증 실패 처리됩니다. | Authentication expiry (ISO 8601). If not approved by this time, authentication fails. |
-| `data.success` | integer | 과금 여부0: 실패 또는 재사용(무과금)1: 발송 성공(과금) | Charge status0: Failure or reuse (not charged)1: Delivery succeeded (charged) |
+| `data.success` | integer | 과금 여부0: 실패 또는 재사용(무과금)1: 접수·선결제 완료(과금) | Charge status0: Failure or reuse (not charged)1: Submission and prepayment completed (charged) |
 | `api` | object | API 호출 공통 데이터 | Common API call data |
 | `api.success` | boolean | API 서버 정상 응답 여부 | Whether the API server responded normally |
 | `api.cost` | integer | API 호출 요금 | API call charge |
@@ -245,13 +245,13 @@ _결과 도착 / When the result is ready_
 | `data.transactionId` | string | 트랜잭션 ID | Transaction ID |
 | `data.product` | string | 조회 항목 코드. 인증요청 응답과 같은 값입니다. | Lookup item code. Same value as in the authentication request response. |
 | `data.status` | string | 처리 상태 (위 표 참고) | Processing status (see the table above) |
-| `data.resultAvailable` | boolean | 실제 결과 포함 여부. 과금 여부도 이 값으로 결정됩니다. | Whether the actual result is included. Whether a charge occurs is also determined by this value. |
-| `data.charged` | boolean | 이번 호출의 과금 발생 여부. 최초 결과 반환에서만 true 입니다. | Whether a charge occurred for this call. true only on the first return of the result. |
+| `data.resultAvailable` | boolean | 실제 결과 포함 여부. | Whether the actual result is included. |
+| `data.charged` | boolean | 이번 호출의 차감 여부. 결과 첫 수신은 false(무료), 2회부터 true입니다. | Whether this call was charged. false (free) for the first result delivery, true from the second. |
 | `data.sources` | array | 항상 포함됩니다. 값이 없으면 빈 배열 [] 입니다. 항목이 여러 개인 상품에서 어느 것이 성공·실패했는지 알려줍니다. 각 항목은 source(자료 이름), type(데이터 종류), status(SUCCESS/FAILED). 결과 준비가 끝나기 ... | Always included. An empty array [] if there are no values. For products with multiple items, it tells you which succeeded or failed. Each item has source (data name), type (data kind), and status (SUCCESS/FAILED). Until the result is ready ... |
 
 ### `getBizRegistrationCert(input, options?)` — 사업자등록증명 결과 조회 / Business registration certificate lookup result
 
-- **하는 일 / Purpose**: 사업자등록증명 결과 조회 / Business registration certificate lookup result. REST `POST /rest/get_business_registration_cert`, 개발가이드 참고 / See guide.
+- **하는 일 / Purpose**: 사업자등록증명 결과 조회 / Business registration certificate lookup result. REST `POST /rest/get_business_registration_cert`, 1회 무료, 2회부터 20P / first free, then 20 P.
 - **필수 입력 / Required input**: `transactionId`.
 
 호출 예 / Example call:
@@ -454,19 +454,19 @@ Submitting with the request function sends an authentication request, and the us
 
 **접수만 하면 요금이 나가나요?**
 
-접수에는 20P 의 인증 요청 요금이 있고, 결과 단가는 결과가 처음 제공될 때 1회 차감됩니다. 같은 결과의 재조회는 무료입니다.
+네. 요금은 접수할 때 한 번에 모두 결제됩니다. 결과는 1회 무료로 받고, 2회부터 회당 20P가 차감됩니다.
 
 **Am I charged just for submitting?**
 
-Submitting carries a 20P authentication request fee, and the result price is charged once, when the result is first provided. Re-querying the same result is free.
+Yes. The full price is paid once when you submit. The first result delivery is free, and each delivery from the second costs 20P.
 
 **실패하면 어떻게 되나요?**
 
-대표자 본인 확인과 인증 방식은 개발가이드 안내를 따라야 합니다. 승인 거부·만료·실패 응답은 결과 요금이 차감되지 않습니다.
+대표자 본인 확인과 인증 방식은 개발가이드 안내를 따라야 합니다. 승인 거부·만료로 결과를 받지 못하면 발송 요금 20P를 뺀 금액이, 시스템 오류로 실패하면 전액이 결과 조회 때 자동으로 환급됩니다.
 
 **What happens if it fails?**
 
-The representative's identity verification and authentication method must follow the developer guide. Rejected, expired, or failed approval responses are not charged the result fee.
+The representative's identity verification and authentication method must follow the developer guide. If the approval is rejected or expires, everything except the 20P sending fee is refunded; if a system error causes the failure, the full price is refunded. Refunds happen automatically when you check the result.
 
 ## 함께 쓰는 라이브러리 / Related packages
 
